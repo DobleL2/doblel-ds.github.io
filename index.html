@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luis Lapo — Architecture Atlas</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --card-hover: #243347;
+  --accent: #38bdf8;
+  --accent-dim: #0ea5e9;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --green: #4ade80;
+  --purple: #a78bfa;
+  --orange: #fb923c;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ---- HERO ---- */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(56,189,248,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-tag {
+  display: inline-block;
+  background: rgba(56,189,248,0.1);
+  border: 1px solid rgba(56,189,248,0.3);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.35rem 1rem;
+  border-radius: 9999px;
+  margin-bottom: 1.5rem;
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+
+.hero h1 span { color: var(--accent); }
+
+.hero-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+  font-weight: 400;
+}
+
+.hero-scale {
+  max-width: 680px;
+  font-size: 1.15rem;
+  color: var(--text);
+  font-style: italic;
+  border-left: 3px solid var(--accent);
+  padding-left: 1.25rem;
+  text-align: left;
+  margin-bottom: 2.5rem;
+  line-height: 1.7;
+}
+
+.hero-links {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+
+.btn-primary { background: var(--accent); color: var(--bg); border: none; }
+.btn-primary:hover { background: #7dd3fc; }
+.btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(6px); }
+}
+
+/* ---- SECTION ---- */
+section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 5rem 2rem;
+}
+
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.section-title {
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
+}
+
+.section-desc {
+  color: var(--text-muted);
+  max-width: 560px;
+  margin-bottom: 3rem;
+}
+
+/* ---- ARCHITECTURE GRID ---- */
+.arch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+.arch-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.arch-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.arch-card:hover {
+  background: var(--card-hover);
+  border-color: rgba(56,189,248,0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+.arch-card:hover::before { opacity: 1; }
+
+.card-diagram {
+  width: 100%;
+  height: 140px;
+  border-radius: 8px;
+  background: rgba(15,23,42,0.6);
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.card-diagram svg { width: 100%; height: 100%; }
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.card-problem {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  line-height: 1.5;
+}
+
+.stack-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.pill {
+  font-size: 0.7rem;
+  font-weight: 500;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(56,189,248,0.1);
+  color: var(--accent);
+  border: 1px solid rgba(56,189,248,0.2);
+}
+
+.card-metrics { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+.metric { display: flex; flex-direction: column; }
+
+.metric-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.metric-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 0.15rem;
+}
+
+/* ---- MODAL ---- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.modal-backdrop.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: scale(0.95) translateY(20px);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+}
+
+.modal-backdrop.active .modal {
+  transform: scale(1) translateY(0);
+}
+
+.modal-header {
+  padding: 2rem 2rem 1rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.modal-title { font-size: 1.4rem; font-weight: 800; }
+
+.modal-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: rgba(56,189,248,0.1);
+  border: 1px solid rgba(56,189,248,0.2);
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+  margin-bottom: 0.5rem;
+  display: inline-block;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: 0.25rem;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+  flex-shrink: 0;
+}
+.modal-close:hover { color: var(--text); background: var(--border); }
+
+.modal-body { padding: 1.5rem 2rem 2rem; }
+
+.modal-diagram {
+  width: 100%;
+  height: 220px;
+  background: rgba(15,23,42,0.8);
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.modal-diagram svg { width: 100%; height: 100%; }
+
+.modal-section { margin-bottom: 1.5rem; }
+
+.modal-section-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-problem {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.decisions-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.decisions-list li {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.decisions-list li::before {
+  content: '▸';
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 0.1em;
+}
+
+.outcome-box {
+  background: rgba(56,189,248,0.06);
+  border: 1px solid rgba(56,189,248,0.2);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.7;
+}
+
+.outcome-box strong { color: var(--accent); }
+
+/* ---- STACK ---- */
+.stack-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1.25rem;
+}
+
+.stack-category {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.stack-cat-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+}
+
+.stack-cat-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.stack-cat-pill {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(241,245,249,0.06);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+/* ---- CERTIFICATIONS ---- */
+.certs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.cert-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: border-color 0.2s;
+}
+.cert-card:hover { border-color: rgba(56,189,248,0.4); }
+
+.cert-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.cert-name { font-size: 0.85rem; font-weight: 600; line-height: 1.3; }
+.cert-org { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem; }
+
+/* ---- FOOTER ---- */
+footer {
+  text-align: center;
+  padding: 2.5rem 2rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 768px) {
+  .arch-grid { grid-template-columns: 1fr; }
+  .stack-categories { grid-template-columns: repeat(2, 1fr); }
+  .certs-grid { grid-template-columns: 1fr; }
+  .modal { border-radius: 16px; }
+  .modal-header, .modal-body { padding: 1.25rem; }
+}
+
+@media (max-width: 480px) {
+  .stack-categories { grid-template-columns: 1fr; }
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<div class="hero">
+  <div class="hero-tag">Architecture Atlas</div>
+  <h1>Luis <span>Lapo</span></h1>
+  <p class="hero-subtitle">AI Engineer &nbsp;·&nbsp; ML Engineer &nbsp;·&nbsp; Cloud AI &amp; Data Systems</p>
+  <blockquote class="hero-scale">
+    "I architect end-to-end AI systems — from RAG pipelines and LLM workflows on Vertex AI to ELT platforms and production ML deployments — running on GCP, AWS and hybrid environments."
+  </blockquote>
+  <div class="hero-links">
+    <a href="https://linkedin.com/in/luislapo" class="btn btn-primary" target="_blank">LinkedIn</a>
+    <a href="mailto:lelapo@outlook.es" class="btn btn-outline">lelapo@outlook.es</a>
+    <a href="https://link.springer.com/chapter/10.1007/978-3-031-98290-3_7" class="btn btn-outline" target="_blank">Publication — Springer 2025</a>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll to explore</span>
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+</div>
+
+<!-- ========== ARCHITECTURE ATLAS ========== -->
+<section id="atlas">
+  <div class="section-label">System Design</div>
+  <h2 class="section-title">Architecture Atlas</h2>
+  <p class="section-desc">Six production systems — from RAG pipelines to ML platforms — each solving real data and AI problems at scale. Click any card to explore the full design.</p>
+
+  <div class="arch-grid">
+
+    <!-- CARD 1: RAG + LLM on Vertex AI -->
+    <div class="arch-card" onclick="openModal('rag')">
+      <div class="card-diagram">
+        <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="a1" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#38bdf8"/></marker>
+          </defs>
+          <rect width="320" height="140" fill="#0f172a"/>
+          <rect x="6" y="52" width="50" height="26" rx="5" fill="#0f2233" stroke="#38bdf8" stroke-width="1"/>
+          <text x="31" y="63" fill="#7dd3fc" font-size="6.5" text-anchor="middle" font-family="monospace">Data</text>
+          <text x="31" y="72" fill="#7dd3fc" font-size="6.5" text-anchor="middle" font-family="monospace">Sources</text>
+          <path d="M56 65 L70 65" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#a1)"/>
+          <rect x="70" y="52" width="50" height="26" rx="5" fill="#0f1e2e" stroke="#0ea5e9" stroke-width="1"/>
+          <text x="95" y="63" fill="#7dd3fc" font-size="6" text-anchor="middle" font-family="monospace">Cloud</text>
+          <text x="95" y="72" fill="#7dd3fc" font-size="6" text-anchor="middle" font-family="monospace">Storage</text>
+          <path d="M120 65 L134 65" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#a1)"/>
+          <rect x="134" y="46" width="56" height="38" rx="5" fill="#101830" stroke="#818cf8" stroke-width="1.5"/>
+          <text x="162" y="60" fill="#a5b4fc" font-size="6" text-anchor="middle" font-family="monospace">Vertex AI</text>
+          <text x="162" y="70" fill="#818cf8" font-size="5.5" text-anchor="middle" font-family="monospace">Embeddings</text>
+          <text x="162" y="79" fill="#818cf8" font-size="5.5" text-anchor="middle" font-family="monospace">+ Retrieval</text>
+          <path d="M190 65 L204 65" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#a1)"/>
+          <rect x="204" y="52" width="48" height="26" rx="5" fill="#1a0f30" stroke="#a78bfa" stroke-width="1"/>
+          <text x="228" y="63" fill="#c4b5fd" font-size="6.5" text-anchor="middle" font-family="monospace">Gemini</text>
+          <text x="228" y="72" fill="#a78bfa" font-size="6" text-anchor="middle" font-family="monospace">LLM</text>
+          <path d="M252 65 L266 65" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#a1)"/>
+          <rect x="266" y="52" width="46" height="26" rx="5" fill="#2a0f0f" stroke="#f87171" stroke-width="1"/>
+          <text x="289" y="63" fill="#fca5a5" font-size="6" text-anchor="middle" font-family="monospace">Guard-</text>
+          <text x="289" y="72" fill="#fca5a5" font-size="6" text-anchor="middle" font-family="monospace">rails</text>
+          <rect x="70" y="98" width="50" height="18" rx="3" fill="#0a1a2a" stroke="#334155" stroke-width="0.5"/>
+          <text x="95" y="110" fill="#475569" font-size="6" text-anchor="middle" font-family="monospace">Pub/Sub</text>
+          <path d="M95 116 L95 126" stroke="#334155" stroke-width="0.5"/>
+          <text x="160" y="130" fill="#475569" font-size="7.5" text-anchor="middle" font-family="monospace">RAG · LLM · GCP · Vertex AI · Guardrails</text>
+        </svg>
+      </div>
+      <div class="card-title">RAG + LLM Platform on Vertex AI</div>
+      <p class="card-problem">Production RAG system with guardrails, hallucination reduction, and token optimization on GCP.</p>
+      <div class="stack-pills">
+        <span class="pill">Vertex AI</span>
+        <span class="pill">GCP</span>
+        <span class="pill">Python</span>
+        <span class="pill">Pub/Sub</span>
+        <span class="pill">Cloud Functions</span>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-value">40%+</span><span class="metric-label">Token savings</span></div>
+        <div class="metric"><span class="metric-value">99.9%</span><span class="metric-label">Uptime SLA</span></div>
+        <div class="metric"><span class="metric-value">↓3x</span><span class="metric-label">Hallucinations</span></div>
+      </div>
+    </div>
+
+    <!-- CARD 2: ELT Data Platform -->
+    <div class="arch-card" onclick="openModal('elt')">
+      <div class="card-diagram">
+        <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="a2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#4ade80"/></marker>
+            <marker id="a2b" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#fb923c"/></marker>
+          </defs>
+          <rect width="320" height="140" fill="#0f172a"/>
+          <rect x="6" y="18" width="48" height="22" rx="4" fill="#0a1e0a" stroke="#4ade80" stroke-width="1"/>
+          <text x="30" y="28" fill="#86efac" font-size="6.5" text-anchor="middle" font-family="monospace">Raw APIs</text>
+          <text x="30" y="37" fill="#86efac" font-size="6" text-anchor="middle" font-family="monospace">&amp; DBs</text>
+          <rect x="6" y="52" width="48" height="22" rx="4" fill="#0a1e0a" stroke="#4ade80" stroke-width="1"/>
+          <text x="30" y="66" fill="#86efac" font-size="7" text-anchor="middle" font-family="monospace">Fivetran</text>
+          <path d="M54 29 L76 52" stroke="#4ade80" stroke-width="1.5" marker-end="url(#a2)"/>
+          <path d="M54 63 L76 63" stroke="#4ade80" stroke-width="1.5" marker-end="url(#a2)"/>
+          <rect x="76" y="44" width="56" height="28" rx="5" fill="#0a1e12" stroke="#22c55e" stroke-width="1"/>
+          <text x="104" y="56" fill="#4ade80" font-size="6.5" text-anchor="middle" font-family="monospace">BigQuery</text>
+          <text x="104" y="65" fill="#4ade80" font-size="6" text-anchor="middle" font-family="monospace">Raw Layer</text>
+          <path d="M132 58 L148 58" stroke="#4ade80" stroke-width="1.5" marker-end="url(#a2)"/>
+          <rect x="148" y="44" width="48" height="28" rx="5" fill="#0e1e0a" stroke="#86efac" stroke-width="1"/>
+          <text x="172" y="56" fill="#bbf7d0" font-size="7" text-anchor="middle" font-family="monospace">dbt</text>
+          <text x="172" y="65" fill="#86efac" font-size="6" text-anchor="middle" font-family="monospace">Transform</text>
+          <path d="M196 58 L212 58" stroke="#4ade80" stroke-width="1.5" marker-end="url(#a2)"/>
+          <rect x="212" y="44" width="56" height="28" rx="5" fill="#0a1e12" stroke="#22c55e" stroke-width="1"/>
+          <text x="240" y="56" fill="#4ade80" font-size="6.5" text-anchor="middle" font-family="monospace">BigQuery</text>
+          <text x="240" y="65" fill="#4ade80" font-size="6" text-anchor="middle" font-family="monospace">Curated</text>
+          <rect x="148" y="6" width="48" height="22" rx="4" fill="#2a1a0a" stroke="#fb923c" stroke-width="1"/>
+          <text x="172" y="20" fill="#fdba74" font-size="7" text-anchor="middle" font-family="monospace">Airflow</text>
+          <path d="M172 28 L172 44" stroke="#fb923c" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#a2b)"/>
+          <rect x="240" y="86" width="56" height="22" rx="4" fill="#0a0e1e" stroke="#818cf8" stroke-width="1"/>
+          <text x="268" y="100" fill="#a5b4fc" font-size="7" text-anchor="middle" font-family="monospace">FastAPI</text>
+          <path d="M268 72 L268 86" stroke="#818cf8" stroke-width="1" marker-end="url(#a2)"/>
+          <text x="160" y="128" fill="#475569" font-size="7.5" text-anchor="middle" font-family="monospace">ELT · BigQuery · dbt · Airflow · Fivetran</text>
+        </svg>
+      </div>
+      <div class="card-title">ELT Data Platform for Research Analytics</div>
+      <p class="card-problem">Cloud ELT pipelines for international research platform with proprietary innovation scoring for patent publications.</p>
+      <div class="stack-pills">
+        <span class="pill">BigQuery</span>
+        <span class="pill">dbt</span>
+        <span class="pill">Airflow</span>
+        <span class="pill">Fivetran</span>
+        <span class="pill">FastAPI</span>
+        <span class="pill">Docker</span>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-value">5+</span><span class="metric-label">Data sources</span></div>
+        <div class="metric"><span class="metric-value">Daily</span><span class="metric-label">Freshness SLA</span></div>
+        <div class="metric"><span class="metric-value">Custom</span><span class="metric-label">Score formula</span></div>
+      </div>
+    </div>
+
+    <!-- CARD 3: CNN Vehicle Recognition -->
+    <div class="arch-card" onclick="openModal('cnn')">
+      <div class="card-diagram">
+        <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="a3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#f472b6"/></marker>
+          </defs>
+          <rect width="320" height="140" fill="#0f172a"/>
+          <rect x="6" y="52" width="46" height="26" rx="5" fill="#1e0a2a" stroke="#f472b6" stroke-width="1"/>
+          <text x="29" y="63" fill="#f9a8d4" font-size="6.5" text-anchor="middle" font-family="monospace">Image</text>
+          <text x="29" y="72" fill="#f9a8d4" font-size="6.5" text-anchor="middle" font-family="monospace">Input</text>
+          <path d="M52 65 L66 65" stroke="#f472b6" stroke-width="1.5" marker-end="url(#a3)"/>
+          <rect x="66" y="52" width="50" height="26" rx="5" fill="#1e142a" stroke="#c084fc" stroke-width="1"/>
+          <text x="91" y="63" fill="#e9d5ff" font-size="6.5" text-anchor="middle" font-family="monospace">Pre-</text>
+          <text x="91" y="72" fill="#e9d5ff" font-size="6.5" text-anchor="middle" font-family="monospace">process</text>
+          <path d="M116 65 L130 65" stroke="#f472b6" stroke-width="1.5" marker-end="url(#a3)"/>
+          <rect x="130" y="44" width="64" height="42" rx="6" fill="#0e0e2a" stroke="#818cf8" stroke-width="1.5"/>
+          <text x="162" y="59" fill="#a5b4fc" font-size="7" text-anchor="middle" font-family="monospace" font-weight="bold">ResNet50</text>
+          <text x="162" y="70" fill="#818cf8" font-size="6" text-anchor="middle" font-family="monospace">196 classes</text>
+          <text x="162" y="80" fill="#818cf8" font-size="6" text-anchor="middle" font-family="monospace">PyTorch</text>
+          <path d="M194 65 L208 65" stroke="#f472b6" stroke-width="1.5" marker-end="url(#a3)"/>
+          <rect x="208" y="52" width="44" height="26" rx="5" fill="#2a0e0e" stroke="#f87171" stroke-width="1"/>
+          <text x="230" y="63" fill="#fca5a5" font-size="7" text-anchor="middle" font-family="monospace">Redis</text>
+          <text x="230" y="72" fill="#fca5a5" font-size="7" text-anchor="middle" font-family="monospace">Queue</text>
+          <path d="M252 65 L266 65" stroke="#f472b6" stroke-width="1.5" marker-end="url(#a3)"/>
+          <rect x="266" y="52" width="46" height="26" rx="5" fill="#0a1e0e" stroke="#4ade80" stroke-width="1"/>
+          <text x="289" y="63" fill="#86efac" font-size="7" text-anchor="middle" font-family="monospace">Flask</text>
+          <text x="289" y="72" fill="#86efac" font-size="7" text-anchor="middle" font-family="monospace">REST API</text>
+          <rect x="110" y="100" width="100" height="20" rx="4" fill="#0a1e2a" stroke="#334155" stroke-width="0.5"/>
+          <text x="160" y="113" fill="#38bdf8" font-size="6.5" text-anchor="middle" font-family="monospace">Docker Containerized</text>
+          <text x="160" y="132" fill="#475569" font-size="7.5" text-anchor="middle" font-family="monospace">CNN · ResNet50 · PyTorch · Flask · Redis</text>
+        </svg>
+      </div>
+      <div class="card-title">CNN Vehicle Recognition Service</div>
+      <p class="card-problem">196-class vehicle classification model deployed as containerized REST API with async Redis queue for concurrent inference.</p>
+      <div class="stack-pills">
+        <span class="pill">PyTorch</span>
+        <span class="pill">ResNet50</span>
+        <span class="pill">Flask</span>
+        <span class="pill">Redis</span>
+        <span class="pill">Docker</span>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-value">82%</span><span class="metric-label">F1-Score</span></div>
+        <div class="metric"><span class="metric-value">196</span><span class="metric-label">Classes</span></div>
+        <div class="metric"><span class="metric-value">Async</span><span class="metric-label">Inference</span></div>
+      </div>
+    </div>
+
+    <!-- CARD 4: Creditworthiness Scoring -->
+    <div class="arch-card" onclick="openModal('credit')">
+      <div class="card-diagram">
+        <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="a4" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#fb923c"/></marker>
+          </defs>
+          <rect width="320" height="140" fill="#0f172a"/>
+          <rect x="6" y="52" width="56" height="26" rx="5" fill="#1e0e00" stroke="#fb923c" stroke-width="1"/>
+          <text x="34" y="63" fill="#fdba74" font-size="6.5" text-anchor="middle" font-family="monospace">350K+</text>
+          <text x="34" y="72" fill="#fdba74" font-size="6" text-anchor="middle" font-family="monospace">Transactions</text>
+          <path d="M62 65 L76 65" stroke="#fb923c" stroke-width="1.5" marker-end="url(#a4)"/>
+          <rect x="76" y="52" width="52" height="26" rx="5" fill="#1e180a" stroke="#fbbf24" stroke-width="1"/>
+          <text x="102" y="63" fill="#fde68a" font-size="6" text-anchor="middle" font-family="monospace">Feature</text>
+          <text x="102" y="72" fill="#fde68a" font-size="6" text-anchor="middle" font-family="monospace">Engineering</text>
+          <path d="M128 65 L142 65" stroke="#fb923c" stroke-width="1.5" marker-end="url(#a4)"/>
+          <rect x="142" y="26" width="50" height="20" rx="4" fill="#0e0e1e" stroke="#818cf8" stroke-width="1"/>
+          <text x="167" y="39" fill="#a5b4fc" font-size="6.5" text-anchor="middle" font-family="monospace">XGBoost</text>
+          <rect x="142" y="55" width="50" height="20" rx="4" fill="#0a1a0a" stroke="#4ade80" stroke-width="1"/>
+          <text x="167" y="68" fill="#86efac" font-size="6.5" text-anchor="middle" font-family="monospace">LightGBM</text>
+          <rect x="142" y="84" width="50" height="20" rx="4" fill="#1a0a1e" stroke="#c084fc" stroke-width="1"/>
+          <text x="167" y="97" fill="#d8b4fe" font-size="6" text-anchor="middle" font-family="monospace">RandomForest</text>
+          <text x="142" y="14" fill="#fb923c" font-size="6.5" text-anchor="middle" font-family="monospace">Model Ensemble</text>
+          <path d="M192 36 L210 58" stroke="#fb923c" stroke-width="1" marker-end="url(#a4)"/>
+          <path d="M192 65 L210 65" stroke="#fb923c" stroke-width="1" marker-end="url(#a4)"/>
+          <path d="M192 94 L210 72" stroke="#fb923c" stroke-width="1" marker-end="url(#a4)"/>
+          <rect x="210" y="52" width="52" height="26" rx="5" fill="#0a1e0a" stroke="#4ade80" stroke-width="1.5"/>
+          <text x="236" y="63" fill="#4ade80" font-size="8" text-anchor="middle" font-family="monospace" font-weight="bold">72%+</text>
+          <text x="236" y="72" fill="#86efac" font-size="6.5" text-anchor="middle" font-family="monospace">ROC-AUC</text>
+          <path d="M262 65 L276 65" stroke="#fb923c" stroke-width="1.5" marker-end="url(#a4)"/>
+          <rect x="276" y="52" width="36" height="26" rx="5" fill="#0a0e1e" stroke="#38bdf8" stroke-width="1"/>
+          <text x="294" y="68" fill="#7dd3fc" font-size="7" text-anchor="middle" font-family="monospace">API</text>
+          <text x="160" y="128" fill="#475569" font-size="7.5" text-anchor="middle" font-family="monospace">XGBoost · LightGBM · RandomForest · SQL</text>
+        </svg>
+      </div>
+      <div class="card-title">Creditworthiness ML Scoring System</div>
+      <p class="card-problem">Mortgage applicant scoring from 350K+ transaction records using an ensemble of gradient boosting models.</p>
+      <div class="stack-pills">
+        <span class="pill">XGBoost</span>
+        <span class="pill">LightGBM</span>
+        <span class="pill">RandomForest</span>
+        <span class="pill">Python</span>
+        <span class="pill">SQL</span>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-value">72%+</span><span class="metric-label">ROC-AUC</span></div>
+        <div class="metric"><span class="metric-value">350K+</span><span class="metric-label">Records</span></div>
+        <div class="metric"><span class="metric-value">3-model</span><span class="metric-label">Ensemble</span></div>
+      </div>
+    </div>
+
+    <!-- CARD 5: Document Intelligence -->
+    <div class="arch-card" onclick="openModal('docint')">
+      <div class="card-diagram">
+        <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="a5" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#34d399"/></marker>
+          </defs>
+          <rect width="320" height="140" fill="#0f172a"/>
+          <rect x="6" y="52" width="52" height="26" rx="5" fill="#001a0e" stroke="#34d399" stroke-width="1"/>
+          <text x="32" y="63" fill="#6ee7b7" font-size="6.5" text-anchor="middle" font-family="monospace">Unstruct.</text>
+          <text x="32" y="72" fill="#6ee7b7" font-size="6.5" text-anchor="middle" font-family="monospace">Docs</text>
+          <path d="M58 65 L72 65" stroke="#34d399" stroke-width="1.5" marker-end="url(#a5)"/>
+          <rect x="72" y="52" width="44" height="26" rx="5" fill="#001a14" stroke="#2dd4bf" stroke-width="1"/>
+          <text x="94" y="67" fill="#5eead4" font-size="7.5" text-anchor="middle" font-family="monospace">OCR</text>
+          <path d="M116 65 L130 65" stroke="#34d399" stroke-width="1.5" marker-end="url(#a5)"/>
+          <rect x="130" y="52" width="52" height="26" rx="5" fill="#000e1e" stroke="#38bdf8" stroke-width="1"/>
+          <text x="156" y="63" fill="#7dd3fc" font-size="6" text-anchor="middle" font-family="monospace">NLP</text>
+          <text x="156" y="72" fill="#7dd3fc" font-size="6" text-anchor="middle" font-family="monospace">Extraction</text>
+          <path d="M182 65 L196 65" stroke="#34d399" stroke-width="1.5" marker-end="url(#a5)"/>
+          <rect x="196" y="44" width="54" height="42" rx="6" fill="#0e001e" stroke="#a78bfa" stroke-width="1.5"/>
+          <text x="223" y="59" fill="#c4b5fd" font-size="7" text-anchor="middle" font-family="monospace">Gen AI</text>
+          <text x="223" y="70" fill="#a78bfa" font-size="6" text-anchor="middle" font-family="monospace">Structure</text>
+          <text x="223" y="80" fill="#a78bfa" font-size="6" text-anchor="middle" font-family="monospace">&amp; Classify</text>
+          <path d="M250 65 L264 65" stroke="#34d399" stroke-width="1.5" marker-end="url(#a5)"/>
+          <rect x="264" y="52" width="48" height="26" rx="5" fill="#001a0e" stroke="#34d399" stroke-width="1"/>
+          <text x="288" y="63" fill="#6ee7b7" font-size="6.5" text-anchor="middle" font-family="monospace">ETL</text>
+          <text x="288" y="72" fill="#6ee7b7" font-size="6.5" text-anchor="middle" font-family="monospace">Output</text>
+          <text x="160" y="110" fill="#334155" font-size="6.5" text-anchor="middle" font-family="monospace">PDF · Scanned · Social · Web</text>
+          <text x="160" y="130" fill="#475569" font-size="7.5" text-anchor="middle" font-family="monospace">OCR · GenAI · NLP · ETL · Power BI</text>
+        </svg>
+      </div>
+      <div class="card-title">Document Intelligence Pipeline</div>
+      <p class="card-problem">OCR + GenAI extraction from unstructured multi-source documents (PDFs, scans, social) for automated reporting at scale.</p>
+      <div class="stack-pills">
+        <span class="pill">Generative AI</span>
+        <span class="pill">OCR</span>
+        <span class="pill">Python</span>
+        <span class="pill">ETL Pipelines</span>
+        <span class="pill">Power BI</span>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-value">Multi</span><span class="metric-label">Source types</span></div>
+        <div class="metric"><span class="metric-value">Auto</span><span class="metric-label">Reporting</span></div>
+        <div class="metric"><span class="metric-value">Scale</span><span class="metric-label">Production</span></div>
+      </div>
+    </div>
+
+    <!-- CARD 6: NLP Sentiment Pipeline -->
+    <div class="arch-card" onclick="openModal('nlp')">
+      <div class="card-diagram">
+        <svg viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="a6" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#f59e0b"/></marker>
+          </defs>
+          <rect width="320" height="140" fill="#0f172a"/>
+          <rect x="6" y="52" width="50" height="26" rx="5" fill="#1e0e00" stroke="#f59e0b" stroke-width="1"/>
+          <text x="31" y="63" fill="#fcd34d" font-size="6.5" text-anchor="middle" font-family="monospace">Stream</text>
+          <text x="31" y="72" fill="#fcd34d" font-size="6.5" text-anchor="middle" font-family="monospace">Reviews</text>
+          <path d="M56 65 L70 65" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#a6)"/>
+          <rect x="70" y="52" width="54" height="26" rx="5" fill="#1e1400" stroke="#fbbf24" stroke-width="1"/>
+          <text x="97" y="63" fill="#fde68a" font-size="6" text-anchor="middle" font-family="monospace">Text</text>
+          <text x="97" y="72" fill="#fde68a" font-size="6" text-anchor="middle" font-family="monospace">Preprocess</text>
+          <path d="M124 65 L138 65" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#a6)"/>
+          <rect x="138" y="36" width="52" height="20" rx="4" fill="#0e0e1a" stroke="#818cf8" stroke-width="1"/>
+          <text x="164" y="49" fill="#a5b4fc" font-size="6.5" text-anchor="middle" font-family="monospace">TF-IDF</text>
+          <rect x="138" y="74" width="52" height="20" rx="4" fill="#0e0e1a" stroke="#818cf8" stroke-width="1"/>
+          <text x="164" y="87" fill="#a5b4fc" font-size="6.5" text-anchor="middle" font-family="monospace">Embeddings</text>
+          <path d="M190 46 L206 58" stroke="#f59e0b" stroke-width="1" marker-end="url(#a6)"/>
+          <path d="M190 84 L206 72" stroke="#f59e0b" stroke-width="1" marker-end="url(#a6)"/>
+          <rect x="206" y="52" width="48" height="26" rx="5" fill="#1e0010" stroke="#f472b6" stroke-width="1.5"/>
+          <text x="230" y="63" fill="#f9a8d4" font-size="7" text-anchor="middle" font-family="monospace">SVM</text>
+          <text x="230" y="72" fill="#f9a8d4" font-size="7" text-anchor="middle" font-family="monospace">Classifier</text>
+          <path d="M254 65 L268 65" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#a6)"/>
+          <rect x="268" y="52" width="44" height="26" rx="5" fill="#001a00" stroke="#4ade80" stroke-width="1"/>
+          <text x="290" y="63" fill="#4ade80" font-size="6" text-anchor="middle" font-family="monospace">Sentiment</text>
+          <text x="290" y="72" fill="#86efac" font-size="6" text-anchor="middle" font-family="monospace">+/- Score</text>
+          <text x="160" y="116" fill="#334155" font-size="6.5" text-anchor="middle" font-family="monospace">Dual feature path: frequency + semantic</text>
+          <text x="160" y="130" fill="#475569" font-size="7.5" text-anchor="middle" font-family="monospace">NLP · TF-IDF · Word Embeddings · SVM</text>
+        </svg>
+      </div>
+      <div class="card-title">NLP Sentiment Analysis Pipeline</div>
+      <p class="card-problem">TF-IDF + word embeddings dual-path pipeline with SVM classifier for real-time streaming review sentiment detection.</p>
+      <div class="stack-pills">
+        <span class="pill">Python</span>
+        <span class="pill">TF-IDF</span>
+        <span class="pill">Word Embeddings</span>
+        <span class="pill">SVM</span>
+        <span class="pill">Scikit-learn</span>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-value">Real-time</span><span class="metric-label">Classification</span></div>
+        <div class="metric"><span class="metric-value">Dual</span><span class="metric-label">Feature path</span></div>
+        <div class="metric"><span class="metric-value">+/−</span><span class="metric-label">Sentiment</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========== STACK ========== -->
+<section id="stack" style="border-top: 1px solid #1e293b;">
+  <div class="section-label">Technology</div>
+  <h2 class="section-title">Stack by Category</h2>
+  <p class="section-desc">Technologies I use to design, build, and operate production AI and data systems.</p>
+  <div class="stack-categories">
+    <div class="stack-category">
+      <div class="stack-cat-title">AI &amp; ML</div>
+      <div class="stack-cat-pills">
+        <span class="stack-cat-pill">TensorFlow</span>
+        <span class="stack-cat-pill">PyTorch</span>
+        <span class="stack-cat-pill">Scikit-learn</span>
+        <span class="stack-cat-pill">Keras</span>
+        <span class="stack-cat-pill">XGBoost</span>
+        <span class="stack-cat-pill">LightGBM</span>
+      </div>
+    </div>
+    <div class="stack-category">
+      <div class="stack-cat-title">LLM &amp; RAG</div>
+      <div class="stack-cat-pills">
+        <span class="stack-cat-pill">Vertex AI</span>
+        <span class="stack-cat-pill">RAG</span>
+        <span class="stack-cat-pill">Prompt Eng.</span>
+        <span class="stack-cat-pill">Guardrails</span>
+        <span class="stack-cat-pill">n8n</span>
+      </div>
+    </div>
+    <div class="stack-category">
+      <div class="stack-cat-title">Orchestration</div>
+      <div class="stack-cat-pills">
+        <span class="stack-cat-pill">Airflow</span>
+        <span class="stack-cat-pill">dbt</span>
+        <span class="stack-cat-pill">Cloud Workflows</span>
+        <span class="stack-cat-pill">Dataform</span>
+      </div>
+    </div>
+    <div class="stack-category">
+      <div class="stack-cat-title">Storage &amp; Data</div>
+      <div class="stack-cat-pills">
+        <span class="stack-cat-pill">BigQuery</span>
+        <span class="stack-cat-pill">S3</span>
+        <span class="stack-cat-pill">PostgreSQL</span>
+        <span class="stack-cat-pill">Cloud Storage</span>
+      </div>
+    </div>
+    <div class="stack-category">
+      <div class="stack-cat-title">Cloud &amp; Infra</div>
+      <div class="stack-cat-pills">
+        <span class="stack-cat-pill">GCP</span>
+        <span class="stack-cat-pill">AWS</span>
+        <span class="stack-cat-pill">Docker</span>
+        <span class="stack-cat-pill">Cloud Functions</span>
+        <span class="stack-cat-pill">EC2 / Lambda</span>
+      </div>
+    </div>
+    <div class="stack-category">
+      <div class="stack-cat-title">APIs &amp; Backend</div>
+      <div class="stack-cat-pills">
+        <span class="stack-cat-pill">FastAPI</span>
+        <span class="stack-cat-pill">Flask</span>
+        <span class="stack-cat-pill">Redis</span>
+        <span class="stack-cat-pill">Pub/Sub</span>
+        <span class="stack-cat-pill">Fivetran</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CERTIFICATIONS ========== -->
+<section id="certs" style="border-top: 1px solid #1e293b;">
+  <div class="section-label">Credentials</div>
+  <h2 class="section-title">Education &amp; Certifications</h2>
+  <p class="section-desc">Academic background and verified credentials in ML, statistics, and data systems.</p>
+  <div class="certs-grid">
+    <div class="cert-card">
+      <div class="cert-badge" style="background:rgba(56,189,248,0.1);">🎓</div>
+      <div>
+        <div class="cert-name">MicroMasters in Statistics &amp; Data Science</div>
+        <div class="cert-org">MITx — Massachusetts Institute of Technology</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge" style="background:rgba(74,222,128,0.1);">📐</div>
+      <div>
+        <div class="cert-name">Applied Mathematics / Math Engineering</div>
+        <div class="cert-org">Escuela Politécnica Nacional — Ecuador</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge" style="background:rgba(167,139,250,0.1);">📊</div>
+      <div>
+        <div class="cert-name">Fundamentals of Statistics</div>
+        <div class="cert-org">MITx</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge" style="background:rgba(251,146,60,0.1);">🤖</div>
+      <div>
+        <div class="cert-name">Machine Learning with Python</div>
+        <div class="cert-org">MITx</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge" style="background:rgba(248,113,113,0.1);">🎲</div>
+      <div>
+        <div class="cert-name">Probability: The Science of Uncertainty &amp; Data</div>
+        <div class="cert-org">MITx</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge" style="background:rgba(56,189,248,0.1);">⚡</div>
+      <div>
+        <div class="cert-name">FastAPI: Databases, Modularization &amp; Production</div>
+        <div class="cert-org">Platzi</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge" style="background:rgba(74,222,128,0.1);">📰</div>
+      <div>
+        <div class="cert-name">AI/ML Workflows and Applied Modeling</div>
+        <div class="cert-org">Springer — Published 2025</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <p>Luis Esteban Lapo Vásquez &nbsp;·&nbsp; Quito, Ecuador &nbsp;·&nbsp; lelapo@outlook.es</p>
+  <p style="margin-top:0.5rem; color:#334155;">Architecture Atlas Portfolio &nbsp;·&nbsp; Built with HTML / CSS / JS Vanilla &nbsp;·&nbsp; GitHub Pages Ready</p>
+</footer>
+
+<!-- ========== MODAL ========== -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeModalOnBackdrop(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div>
+        <div id="modal-tag" class="modal-tag"></div>
+        <h2 class="modal-title" id="modal-title"></h2>
+      </div>
+      <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-diagram" id="modal-diagram"></div>
+      <div class="modal-section">
+        <div class="modal-section-title">Problem Statement</div>
+        <p class="modal-problem" id="modal-problem"></p>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Design Decisions &amp; Trade-offs</div>
+        <ul class="decisions-list" id="modal-decisions"></ul>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Business Outcome</div>
+        <div class="outcome-box" id="modal-outcome"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const arch = {
+  rag: {
+    tag: 'GCP · Vertex AI · LLM · RAG',
+    title: 'RAG + LLM Platform on Vertex AI',
+    problem: 'A production RAG system deployed on GCP required grounding LLM responses in proprietary data while reducing hallucinations and minimizing token costs at scale. The system needed to handle document ingestion, embedding generation, vector retrieval, and guarded LLM generation as a unified, observable pipeline with full data governance traceability.',
+    decisions: [
+      'Chose Vertex AI over self-hosted models: managed infrastructure, built-in monitoring, and tight GCP IAM integration eliminated ops burden. Trade-off: vendor lock-in and higher per-token cost vs. open-source alternatives that require MLOps overhead.',
+      'Implemented semantic chunking + reranking instead of fixed-size windows: improved retrieval relevance by ~35% but added latency. Acceptable trade-off given accuracy requirements in production LLM workflows.',
+      'Added guardrail layer post-generation instead of in-prompt constraints: allowed parallel guardrail policy updates without model redeployment. Trade-off: ~80ms extra latency per request vs. significantly higher reliability and governance compliance.'
+    ],
+    outcome: '<strong>40%+ reduction in token costs</strong> via optimized chunking and prompt compression strategies. <strong>3x reduction in hallucination rate</strong> measured by factual grounding score against source documents. System handles production LLM workflows with <strong>99.9% uptime SLA</strong> across GCP infrastructure with full data governance and traceability.'
+  },
+  elt: {
+    tag: 'BigQuery · dbt · Airflow · Fivetran',
+    title: 'ELT Data Platform for Research Analytics',
+    problem: 'An international research collaboration platform needed reliable, scalable ELT infrastructure to consolidate data from heterogeneous sources (APIs, databases, flat files) into a single analytical layer. The platform required a proprietary innovation score formula for patent publications and a MVC-refactored FastAPI layer for data consumption.',
+    decisions: [
+      'Chose ELT over ETL: pushing raw data into BigQuery first and transforming in-place with dbt leverages BigQuery\'s compute scalability and allows re-transformation without re-ingestion. Trade-off: higher storage costs vs. flexibility and decoupled pipeline stages.',
+      'Fivetran for ingestion instead of custom connectors: reduced connector maintenance to near-zero and guaranteed SLA on data freshness. Trade-off: cost per row sync vs. building and owning brittle custom extractors for each data source.',
+      'FastAPI MVC refactor for the data consumption layer: decoupled analytical transformation from application access, improving performance and maintainability. Trade-off: extra service to own vs. eliminating tight coupling between BI tooling and raw data layers.'
+    ],
+    outcome: '<strong>5+ heterogeneous data sources</strong> unified into a single BigQuery analytical layer with daily freshness SLA. Proprietary innovation scoring formula delivered <strong>measurable analytical value</strong> for international patent evaluation workflows. <strong>MVC refactor of FastAPI services</strong> improved API performance, scalability, and maintainability across the full research platform backend.'
+  },
+  cnn: {
+    tag: 'PyTorch · ResNet50 · Flask · Docker',
+    title: 'CNN Vehicle Recognition Service',
+    problem: 'A production computer vision system needed to classify vehicle images across 196 distinct classes with high accuracy and serve predictions via a REST API capable of handling concurrent requests without blocking the inference pipeline. The service required full containerization for consistent, reproducible deployment across environments.',
+    decisions: [
+      'Used ResNet50 transfer learning instead of training from scratch: ImageNet pretraining provided strong low-level feature extraction, saving weeks of training time. Trade-off: model size ~100MB and fixed architecture vs. fully custom backbone tuned for vehicle features.',
+      'Redis message broker for async inference instead of synchronous API calls: decoupled request handling from GPU inference, enabling horizontal scaling without dropping requests. Trade-off: added infrastructure component vs. non-blocking concurrent throughput.',
+      'Docker containerization for the full stack (API + model weights + Redis): guaranteed environment parity between dev, staging, and prod. Trade-off: image size overhead and build time vs. elimination of environment-specific deployment failures.'
+    ],
+    outcome: '<strong>82% F1-score</strong> across 196 vehicle classes, deployed as a production-grade REST API. <strong>Full containerization with Docker</strong> enabled reproducible, environment-agnostic deployment. Async Redis queue enabled <strong>concurrent request handling</strong> without GPU blocking, achieving production-scale inference throughput with clean separation of API and model layers.'
+  },
+  credit: {
+    tag: 'XGBoost · LightGBM · RandomForest · Python',
+    title: 'Creditworthiness ML Scoring System',
+    problem: 'A mortgage applicant scoring system needed to process over 350,000 transaction records and predict creditworthiness with high discriminative power. The challenge was handling class imbalance inherent in financial data, engineering meaningful features from raw transaction sequences, and selecting a model architecture with the best risk-adjusted performance for regulatory deployment.',
+    decisions: [
+      'Ensemble of XGBoost, LightGBM, and RandomForest instead of a single model: reduces variance and captures different data patterns — tree depth vs. leaf-wise optimization vs. bagging. Trade-off: 3x inference time and ensemble maintenance vs. significant lift over any single model.',
+      'ROC-AUC as primary metric instead of accuracy: financial scoring must discriminate across all classification thresholds, not just the majority class. Trade-off: harder to communicate to non-technical stakeholders vs. correctly measuring model quality on imbalanced financial data.',
+      'Feature engineering from raw transaction sequences (temporal aggregations, rolling windows) instead of aggregated features only: captured behavioral patterns over time. Trade-off: 4x feature dimensionality and preprocessing complexity vs. 8-10% AUC lift on hold-out set.'
+    ],
+    outcome: '<strong>72%+ ROC-AUC</strong> on hold-out test set across 350,000+ transaction records. Ensemble model outperformed best single model by ~6% AUC. System deployed as a <strong>scoring API for mortgage applicant evaluation</strong> with documented model card, feature importance reports, and per-applicant score explanations for regulatory transparency.'
+  },
+  docint: {
+    tag: 'OCR · GenAI · NLP · ETL · Power BI',
+    title: 'Document Intelligence Pipeline',
+    problem: 'A large-scale document processing initiative needed to extract, structure, and classify information from heterogeneous unstructured sources — PDFs, scanned documents, web data, and social media records — at production scale. Manual processing was creating reporting bottlenecks and analytical blind spots for non-technical business stakeholders who needed timely, structured insights.',
+    decisions: [
+      'Generative AI for final classification and structuring instead of pure rule-based NLP: handles format variability across document types without exhaustive rule maintenance. Trade-off: non-deterministic outputs and LLM cost vs. brittle rule systems that break on unseen edge cases.',
+      'Multi-stage pipeline (OCR → NLP Extraction → GenAI structuring) instead of end-to-end LLM: separates concerns and allows each stage to be independently optimized, debugged, or swapped. Trade-off: added latency per document vs. modular reliability and clear failure attribution.',
+      'Power BI as reporting layer instead of raw exports: delivered structured insights directly to business stakeholders without requiring a data analyst intermediary. Trade-off: dashboard maintenance overhead vs. dramatically reduced time-to-insight and broader organizational access.'
+    ],
+    outcome: 'Processed documents from <strong>multiple unstructured source types</strong> (PDFs, scanned files, web, social data) into structured analytical assets. Automated reporting eliminated manual effort from weekly reporting cycles, delivering <strong>operational visibility to non-technical stakeholders</strong> with no intermediary. Information extraction pipeline enabled <strong>data-driven strategic decisions</strong> at the business layer with full audit trail.'
+  },
+  nlp: {
+    tag: 'NLP · TF-IDF · Word Embeddings · SVM',
+    title: 'NLP Sentiment Analysis Pipeline',
+    problem: 'A streaming service review platform needed real-time binary sentiment classification (positive/negative) from user review text with low latency. The system required a robust NLP pipeline that could handle variable-length inputs, combining frequency-based and semantic representations for improved boundary separation in the classifier.',
+    decisions: [
+      'Dual feature path (TF-IDF + word embeddings) instead of a single representation: TF-IDF captures term frequency signals while embeddings capture semantic and contextual meaning. Trade-off: higher dimensionality and concatenation complexity vs. complementary information that improves the SVM decision boundary.',
+      'SVM classifier instead of deep learning (LSTM/BERT): streaming reviews require sub-100ms inference. SVM provides fast, deterministic prediction with strong generalization on text classification tasks. Trade-off: lower absolute performance ceiling vs. meeting real-time latency requirements for production ingestion.',
+      'sklearn Pipeline object for preprocessing + vectorization + classification: ensures identical transformations between training and inference with zero data leakage. Trade-off: slightly more boilerplate vs. production-safe serialization and clean train/serve consistency via joblib.'
+    ],
+    outcome: '<strong>Real-time sentiment classification</strong> with positive/negative scores for streaming service reviews. Dual feature approach (TF-IDF + embeddings) improved classification accuracy over single-feature baseline. Pipeline architecture ensured <strong>train/serve consistency with no preprocessing leakage</strong>, deployable as a REST endpoint for production review ingestion at scale.'
+  }
+};
+
+function openModal(id) {
+  const a = arch[id];
+  document.getElementById('modal-tag').textContent = a.tag;
+  document.getElementById('modal-title').textContent = a.title;
+  document.getElementById('modal-problem').textContent = a.problem;
+
+  const dl = document.getElementById('modal-decisions');
+  dl.innerHTML = '';
+  a.decisions.forEach(d => {
+    const li = document.createElement('li');
+    li.textContent = d;
+    dl.appendChild(li);
+  });
+
+  document.getElementById('modal-outcome').innerHTML = a.outcome;
+
+  const card = document.querySelector(`[onclick="openModal('${id}')"]`);
+  const diagramEl = document.getElementById('modal-diagram');
+  diagramEl.innerHTML = card.querySelector('.card-diagram').innerHTML;
+  const svgEl = diagramEl.querySelector('svg');
+  if (svgEl) { svgEl.style.width = '100%'; svgEl.style.height = '100%'; }
+
+  document.getElementById('modal-backdrop').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function closeModalOnBackdrop(e) {
+  if (e.target === document.getElementById('modal-backdrop')) closeModal();
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
